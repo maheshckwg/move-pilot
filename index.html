@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Move Pilot V13 Mobile Navigation</title>
+<title>Move Pilot V14 Connection Fix</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta name="theme-color" content="#10233f"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -210,8 +210,10 @@ main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;j
   <p class="sub">Paste the Project URL and Publishable/anon key from your Supabase project. These are safe to use in the browser when RLS is configured correctly.</p>
   <div class="field"><label>Supabase Project URL</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co"></div>
   <div class="field"><label>Publishable / anon key</label><input id="cfgKey" placeholder="sb_publishable_... or anon key"></div>
-  <div class="actions"><button class="btn primary" onclick="saveConfig()">Save & Connect</button></div>
-  <div class="notice">Run <b>move_pilot_supabase_schema.sql</b> in Supabase first.</div>
+  <div class="actions"><button id="connectBtn" class="btn primary" onclick="saveConfig()">Save & Connect</button></div>
+  <div id="connectStatus" class="sub" style="margin-top:8px"></div>
+  <button class="btn secondary" style="margin-top:8px" onclick="resetConfig()">Clear Saved Connection</button>
+  <div class="notice">Use the Project URL ending in <b>.supabase.co</b> and the <b>sb_publishable_...</b> key from the same Supabase project.</div>
  </div>
 </div>
 
@@ -315,18 +317,75 @@ const CUSTOMER_AGREEMENT_VERSION="2026-08-v1";
 const STAFF_AGREEMENT_VERSION="2026-08-v1";
 const cfg=()=>({url:localStorage.getItem("mp_sb_url"),key:localStorage.getItem("mp_sb_key")});
 function money(v){return "$"+Number(v||0).toFixed(0)}
-function toast(t){const x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",1800)}
-function saveConfig(){localStorage.setItem("mp_sb_url",cfgUrl.value.trim());localStorage.setItem("mp_sb_key",cfgKey.value.trim());boot()}
+function toast(t){const x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",2600)}
+function cleanProjectUrl(v){
+ let u=String(v||"").trim();
+ u=u.replace(/\/rest\/v1\/?$/i,"").replace(/\/$/,"");
+ return u;
+}
+async function saveConfig(){
+ const url=cleanProjectUrl(cfgUrl.value);
+ let key=String(cfgKey.value||"").trim();
+ const status=document.getElementById("connectStatus");
+ const btn=document.getElementById("connectBtn");
+ status.textContent="";
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){
+   status.textContent="❌ Project URL is not correct. It should look like https://xxxxx.supabase.co";
+   return;
+ }
+ if(key.includes("=") && !key.startsWith("eyJ")){
+   key=key.split("=").pop().trim();
+   cfgKey.value=key;
+ }
+ if(!(key.startsWith("sb_publishable_") || key.startsWith("eyJ"))){
+   status.textContent="❌ Publishable key is not correct. Copy only the value starting with sb_publishable_ (or legacy anon JWT).";
+   return;
+ }
+ btn.disabled=true; btn.textContent="Connecting…";
+ status.textContent="Testing Supabase connection…";
+ try{
+   const testClient=supabase.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+   const {error}=await testClient.from("profiles").select("id").limit(1);
+   if(error){
+     status.textContent="❌ Supabase connection failed: "+error.message;
+     btn.disabled=false; btn.textContent="Save & Connect";
+     return;
+   }
+   localStorage.setItem("mp_sb_url",url);
+   localStorage.setItem("mp_sb_key",key);
+   status.textContent="✅ Connected successfully. Opening Move Pilot…";
+   setTimeout(()=>location.reload(),500);
+ }catch(e){
+   status.textContent="❌ Connection error: "+(e?.message||String(e));
+   btn.disabled=false; btn.textContent="Save & Connect";
+ }
+}
 function resetConfig(){localStorage.removeItem("mp_sb_url");localStorage.removeItem("mp_sb_key");location.reload()}
-function initClient(){const c=cfg();if(!c.url||!c.key)return false;sb=supabase.createClient(c.url,c.key);return true}
+function initClient(){
+ const c=cfg();if(!c.url||!c.key)return false;
+ try{sb=supabase.createClient(cleanProjectUrl(c.url),c.key);return true}
+ catch(e){localStorage.removeItem("mp_sb_url");localStorage.removeItem("mp_sb_key");return false}
+}
 async function boot(){
  if(await loadPublicSigning())return;
- if(!initClient()){setup.classList.remove("hidden");login.classList.add("hidden");app.classList.add("hidden");return}
- setup.classList.add("hidden");
- const {data:{session}}=await sb.auth.getSession();
- if(!session){login.classList.remove("hidden");app.classList.add("hidden");return}
- await loadProfile(session.user.id);
- login.classList.add("hidden");app.classList.remove("hidden");buildNav();await refresh();
+ if(!initClient()){
+   setup.classList.remove("hidden");login.classList.add("hidden");app.classList.add("hidden");
+   const c=cfg(); if(c.url)cfgUrl.value=c.url; if(c.key)cfgKey.value=c.key;
+   return;
+ }
+ try{
+   setup.classList.add("hidden");
+   const {data:{session},error}=await sb.auth.getSession();
+   if(error)throw error;
+   if(!session){login.classList.remove("hidden");app.classList.add("hidden");return}
+   await loadProfile(session.user.id);
+   login.classList.add("hidden");app.classList.remove("hidden");buildNav();await refresh();
+ }catch(e){
+   setup.classList.remove("hidden");login.classList.add("hidden");app.classList.add("hidden");
+   cfgUrl.value=cfg().url||"";cfgKey.value=cfg().key||"";
+   const s=document.getElementById("connectStatus");
+   if(s)s.textContent="❌ Saved connection failed: "+(e?.message||String(e))+". Please enter the Project URL and Publishable key again.";
+ }
 }
 async function signIn(){
  if(!initClient())return;
