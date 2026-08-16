@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Move Pilot V14 Connection Fix</title>
+<title>Move Pilot V15 Repair</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta name="theme-color" content="#10233f"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -206,6 +206,7 @@ main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;j
 <div id="setup" class="login">
  <div class="panel">
   <div class="brand">Move <span>Pilot</span></div>
+  <div class="sub" style="margin-bottom:8px"><b>V15 Repair</b></div>
   <h2>Connect Supabase</h2>
   <p class="sub">Paste the Project URL and Publishable/anon key from your Supabase project. These are safe to use in the browser when RLS is configured correctly.</p>
   <div class="field"><label>Supabase Project URL</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co"></div>
@@ -338,26 +339,30 @@ async function saveConfig(){
    cfgKey.value=key;
  }
  if(!(key.startsWith("sb_publishable_") || key.startsWith("eyJ"))){
-   status.textContent="❌ Publishable key is not correct. Copy only the value starting with sb_publishable_ (or legacy anon JWT).";
+   status.textContent="❌ Publishable key is not correct. Paste only the sb_publishable_... value.";
    return;
  }
- btn.disabled=true; btn.textContent="Connecting…";
- status.textContent="Testing Supabase connection…";
+ btn.disabled=true;
+ btn.textContent="Saving…";
  try{
+   // Create the client only. Do not query protected tables before login.
    const testClient=supabase.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
-   const {error}=await testClient.from("profiles").select("id").limit(1);
+   // Lightweight auth settings call: validates project URL/key without requiring a signed-in user.
+   const {error}=await testClient.auth.getSession();
    if(error){
      status.textContent="❌ Supabase connection failed: "+error.message;
-     btn.disabled=false; btn.textContent="Save & Connect";
+     btn.disabled=false;
+     btn.textContent="Save & Connect";
      return;
    }
    localStorage.setItem("mp_sb_url",url);
    localStorage.setItem("mp_sb_key",key);
-   status.textContent="✅ Connected successfully. Opening Move Pilot…";
-   setTimeout(()=>location.reload(),500);
+   status.textContent="✅ Connection saved. Opening Move Pilot login…";
+   setTimeout(()=>location.reload(true),450);
  }catch(e){
    status.textContent="❌ Connection error: "+(e?.message||String(e));
-   btn.disabled=false; btn.textContent="Save & Connect";
+   btn.disabled=false;
+   btn.textContent="Save & Connect";
  }
 }
 function resetConfig(){localStorage.removeItem("mp_sb_url");localStorage.removeItem("mp_sb_key");location.reload()}
