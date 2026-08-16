@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Move Pilot</title>
+<title>Move Pilot V12 Customer E-Sign</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta name="theme-color" content="#10233f"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -22,7 +22,7 @@ button,input,select,textarea{font:inherit}.hidden{display:none!important}.login{
 .app{display:flex;min-height:100vh}.side{width:240px;position:fixed;inset:0 auto 0 0;background:var(--navy);color:#fff;padding:20px 14px}.side .brand{padding:7px 10px 25px}.nav button{display:block;width:100%;border:0;background:transparent;color:#cbd5e4;text-align:left;padding:12px;border-radius:10px;margin:3px 0;cursor:pointer}.nav button.active,.nav button:hover{background:#1d3a62;color:#fff}
 main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.top h1{margin:0;font-size:28px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 2px 10px #10233f08}.label{font-size:13px;color:var(--muted)}.metric{font-size:27px;font-weight:900;margin-top:5px}.money{font-size:22px;font-weight:900;color:var(--green)}
 .tablewrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px}.section{margin-top:21px}.section h2{margin:0 0 11px;font-size:18px}table{width:100%;min-width:820px;border-collapse:collapse}th,td{padding:12px 13px;border-bottom:1px solid var(--line);font-size:14px;text-align:left}th{background:#fafbfe;color:var(--muted)}
-.badge{display:inline-block;padding:5px 8px;border-radius:999px;font-size:12px;font-weight:800}.green{background:#e5f8ef;color:#087848}.amber{background:#fff4da;color:#926300}.blue{background:#e9f1ff;color:#1b5dbe}
+.badge{display:inline-block;padding:5px 8px;border-radius:999px;font-size:12px;font-weight:800}.green{background:#e5f8ef;color:#087848}.amber{background:#fff4da;color:#926300}.blue{background:#e9f1ff;color:#1b5dbe}.badge.danger{background:#fff0f2;color:#b42335}
 .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.route{font-size:18px;font-weight:900;margin:4px 0}
 #toast{position:fixed;right:20px;bottom:20px;background:#122640;color:#fff;padding:12px 15px;border-radius:10px;display:none;z-index:100}
 .notice{padding:10px 12px;border-radius:10px;background:#fff5da;color:#855c00;margin-top:13px;font-size:13px}
@@ -114,8 +114,59 @@ main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;j
 }
 </style>
 
+
+<style>
+.sigWrap{margin-top:12px}
+.signaturePad{width:100%;height:170px;border:2px dashed #b8c2d1;border-radius:12px;background:#fff;touch-action:none;display:block}
+.sigHint{font-size:12px;color:var(--muted);margin:6px 0}
+.photoGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.photoThumb{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f7f9fc;min-height:110px}
+.photoThumb img{display:block;width:100%;height:130px;object-fit:cover}
+.photoThumb button{position:absolute;right:5px;top:5px;border:0;border-radius:999px;width:30px;height:30px;background:#fff;color:#b42335;font-weight:900}
+.opGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opBox{padding:12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+.opBox b{display:block;margin-bottom:5px}
+.opState{font-size:12px;color:var(--muted)}
+.incidentCard{border-left:4px solid #d58b00}
+.completionCard{border-left:4px solid #159b62}
+.cameraBtn{display:block;text-align:center;cursor:pointer}
+.cameraBtn input{display:none}
+@media(max-width:700px){
+ .photoGrid,.opGrid{grid-template-columns:1fr!important}
+ .signaturePad{height:150px}
+}
+</style>
+
+
+<style>
+.statusFilters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+.statusFilter{border:1px solid var(--line);background:#fff;color:var(--text);padding:9px 12px;border-radius:999px;font-weight:800;white-space:nowrap;cursor:pointer}
+.statusFilter.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cancelledCard{opacity:.72;border-left:4px solid var(--red)}
+@media(max-width:700px){.statusFilters{margin-left:-2px;margin-right:-2px}.statusFilter{font-size:12px;padding:9px 11px}}
+</style>
+
+
+<style>
+.publicQuote{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.publicQuote .qbox{padding:12px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px}
+.publicQuote .qbox b{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.publicTotal{font-size:28px;font-weight:900}
+.publicTerms{max-height:290px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;margin:12px 0;line-height:1.55}
+@media(max-width:600px){.publicQuote{grid-template-columns:1fr}}
+</style>
+
 </head>
 <body>
+
+
+<div id="publicSignScreen" class="login hidden">
+ <div class="panel" style="max-width:720px">
+  <div class="brand">Move <span>Pilot</span></div>
+  <h2>Quotation & Service Agreement</h2>
+  <div id="publicSignBody"><div class="sub">Loading your quotation…</div></div>
+ </div>
+</div>
 
 <div id="setup" class="login">
  <div class="panel">
@@ -148,12 +199,23 @@ main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;j
 <section id="dashboard">
  <div class="top"><div><h1>Dashboard</h1><div class="sub" id="who"></div></div><div><button class="btn primary adminOnly" onclick="show('newJob')">＋ New Inquiry</button> <button class="btn secondary" onclick="signOut()">Sign out</button></div></div>
  <div class="cards">
-  <div class="card"><div class="label">Inquiries</div><div class="metric" id="mInquiry">0</div></div>
+  <div class="card"><div class="label">Pending</div><div class="metric" id="mInquiry">0</div></div>
   <div class="card"><div class="label">Needs Staff</div><div class="metric" id="mNeeds">0</div></div>
   <div class="card"><div class="label">Confirmed</div><div class="metric" id="mConfirmed">0</div></div>
   <div class="card"><div class="label">Completed</div><div class="metric" id="mCompleted">0</div></div>
  </div>
- <div class="section"><h2>Jobs</h2><div class="tablewrap"><table><thead><tr><th>Job</th><th>Customer</th><th>Date</th><th>Route</th><th>Status</th><th>Action</th></tr></thead><tbody id="jobRows"></tbody></table></div></div>
+ <div class="section">
+ <h2>Jobs</h2>
+ <div class="statusFilters" id="statusFilters">
+  <button class="statusFilter active" onclick="setJobFilter('all',this)">All</button>
+  <button class="statusFilter" onclick="setJobFilter('pending',this)">Pending</button>
+  <button class="statusFilter" onclick="setJobFilter('needs_staff',this)">Needs Staff</button>
+  <button class="statusFilter" onclick="setJobFilter('confirmed',this)">Confirmed</button>
+  <button class="statusFilter" onclick="setJobFilter('in_progress',this)">In Progress</button>
+  <button class="statusFilter" onclick="setJobFilter('completed',this)">Completed</button>
+  <button class="statusFilter" onclick="setJobFilter('cancelled',this)">Cancelled</button>
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>Job</th><th>Customer</th><th>Date</th><th>Route</th><th>Status</th><th>Action</th></tr></thead><tbody id="jobRows"></tbody></table></div></div>
 <div id="mobileJobCards" class="mobileJobs"></div>
 </section>
 
@@ -189,9 +251,11 @@ main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;j
 </section>
 
 <section id="agreements" class="hidden">
- <div class="top"><div><h1>Agreements</h1><div class="sub">Customer and staff agreement acceptance records.</div></div></div>
+ <div class="top"><div><h1>Agreements & Records</h1><div class="sub">Signatures, vehicle handover, completion and incident records.</div></div></div>
  <div class="section"><h2>Customer Agreements</h2><div id="customerAgreementCards" class="cards3"></div></div>
  <div class="section"><h2>Staff Vehicle & Safety Agreements</h2><div id="staffAgreementCards" class="cards3"></div></div>
+ <div class="section"><h2>Job Completion Records</h2><div id="completionCards" class="cards3"></div></div>
+ <div class="section"><h2>Fines / Accidents / Incidents</h2><div id="incidentCards" class="cards3"></div></div>
 </section>
 
 <section id="payments" class="hidden">
@@ -209,7 +273,9 @@ main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;j
 <div id="toast"></div>
 
 <script>
-let sb=null, profile=null, jobs=[], offers=[], profiles=[], vehicles=[], acceptances=[];
+let sb=null, profile=null, jobs=[], offers=[], profiles=[], vehicles=[], acceptances=[], operations=[], incidents=[];
+let activeSignaturePad=null;
+let currentJobFilter='all';
 const CUSTOMER_AGREEMENT_VERSION="2026-08-v1";
 const STAFF_AGREEMENT_VERSION="2026-08-v1";
 const cfg=()=>({url:localStorage.getItem("mp_sb_url"),key:localStorage.getItem("mp_sb_key")});
@@ -219,6 +285,7 @@ function saveConfig(){localStorage.setItem("mp_sb_url",cfgUrl.value.trim());loca
 function resetConfig(){localStorage.removeItem("mp_sb_url");localStorage.removeItem("mp_sb_key");location.reload()}
 function initClient(){const c=cfg();if(!c.url||!c.key)return false;sb=supabase.createClient(c.url,c.key);return true}
 async function boot(){
+ if(await loadPublicSigning())return;
  if(!initClient()){setup.classList.remove("hidden");login.classList.add("hidden");app.classList.add("hidden");return}
  setup.classList.add("hidden");
  const {data:{session}}=await sb.auth.getSession();
@@ -257,51 +324,80 @@ async function refresh(){
  offers=o.data||[];
  const a=await sb.from("agreement_acceptances").select("*").order("accepted_at",{ascending:false});
  acceptances=a.data||[];
+ const op=await sb.from("job_operations").select("*").order("updated_at",{ascending:false});
+ operations=op.data||[];
+ const inc=await sb.from("job_incidents").select("*").order("created_at",{ascending:false});
+ incidents=inc.data||[];
  if(profile.role==="admin"){
   const p=await sb.from("profiles").select("*").order("full_name");profiles=p.data||[];
   const v=await sb.from("vehicles").select("*");vehicles=v.data||[];
  }
  render()
 }
-function statusBadge(s){let c=["confirmed","completed","accepted","paid"].includes(s)?"green":["inquiry","needs_staff","pending","sent"].includes(s)?"amber":"blue";return `<span class="badge ${c}">${s.replaceAll("_"," ")}</span>`}
+function statusBadge(s){let c=s==="cancelled"?"danger":["confirmed","completed","accepted","paid"].includes(s)?"green":["inquiry","needs_staff","pending","sent"].includes(s)?"amber":"blue";return `<span class="badge ${c}">${s.replaceAll("_"," ")}</span>`}
+
+function setJobFilter(filter,btn){
+ currentJobFilter=filter;
+ document.querySelectorAll(".statusFilter").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ render();
+}
+function filteredJobs(){
+ if(currentJobFilter==="all") return jobs;
+ if(currentJobFilter==="pending") return jobs.filter(j=>["inquiry","needs_staff","confirmed","in_progress"].includes(j.job_status));
+ return jobs.filter(j=>j.job_status===currentJobFilter);
+}
+
 function render(){
- mInquiry.textContent=jobs.filter(x=>x.job_status==="inquiry").length;
+ mInquiry.textContent=jobs.filter(x=>["inquiry","needs_staff","confirmed","in_progress"].includes(x.job_status)).length;
  mNeeds.textContent=jobs.filter(x=>x.job_status==="needs_staff").length;
  mConfirmed.textContent=jobs.filter(x=>x.job_status==="confirmed").length;
  mCompleted.textContent=jobs.filter(x=>x.job_status==="completed").length;
- jobRows.innerHTML=jobs.map(j=>{
+ jobRows.innerHTML=filteredJobs().map(j=>{
    const mine=offers.find(o=>o.job_id===j.id && o.staff_id===profile.id);
    let action="";
    if(profile.role==="admin"){
      let flowAction=j.job_status==="inquiry"?`<button class="btn primary" onclick="openQuote('${j.id}')">Create Quote</button> <button class="btn secondary" onclick="openCustomerAgreement('${j.id}')">Record Acceptance</button>`:
             j.job_status==="needs_staff"?`<button class="btn primary" onclick="offerAvailable('${j.id}')">Offer Staff</button>`:
-            j.job_status==="confirmed"?`<button class="btn primary" onclick="setJobStatus('${j.id}','in_progress')">Start Job</button>`:
-            j.job_status==="in_progress"?`<button class="btn primary" onclick="setJobStatus('${j.id}','completed')">Complete Job</button>`:"";
-     action=`${flowAction} <button class="btn secondary" onclick="editJob('${j.id}')">Edit</button> <button class="btn danger" onclick="deleteJob('${j.id}')">Delete</button>`;
+            j.job_status==="confirmed"?`<button class="btn primary" onclick="setJobStatus('${j.id}','in_progress')">Start Job</button> <button class="btn secondary" onclick="openJobOperations('${j.id}')">Operations</button>`:
+            j.job_status==="in_progress"?`<button class="btn primary" onclick="setJobStatus('${j.id}','completed')">Complete Job</button> <button class="btn secondary" onclick="openJobOperations('${j.id}')">Operations</button>`:
+            j.job_status==="completed"?`<button class="btn secondary" onclick="openJobOperations('${j.id}')">View Record</button>`:"";
+     const cancelAction=j.job_status==="cancelled"
+       ? `<button class="btn secondary" onclick="reopenJob('${j.id}')">Reopen</button>`
+       : (j.job_status==="completed" ? "" : `<button class="btn danger" onclick="cancelJob('${j.id}')">Cancel</button>`);
+     action=`${flowAction} ${cancelAction} <button class="btn secondary" onclick="editJob('${j.id}')">Edit</button> <button class="btn danger" onclick="deleteJob('${j.id}')">Delete</button>`;
    } else if(mine?.status==="offered"){
      const staffAgreed=hasStaffAgreement(profile.id);
      action=staffAgreed?`<button class="btn primary" onclick="respondOffer('${mine.id}','accepted')">Accept Job</button> <button class="btn danger" onclick="respondOffer('${mine.id}','declined')">Decline</button>`:`<button class="btn primary" onclick="openStaffAgreement()">Read & Accept Staff Agreement</button>`;
+   } else if(mine?.status==="accepted"){
+     action=`<button class="btn primary" onclick="openJobOperations('${j.id}')">Job Operations</button>`;
    } else if(mine) action=statusBadge(mine.status);
    return `<tr><td>${j.job_number}</td><td>${profile.role==="admin"?j.customer_name:(mine?j.customer_name:"Hidden")}</td><td>${j.move_date||""} ${j.start_time||""}</td><td>${j.pickup} → ${j.dropoff}${profile.role!=="admin"&&mine?`<div class="sub">Expected ${j.duration_hours||"-"} hrs · Staff pay ${money(Number(j.total_staff_payment||0)/Math.max(1,Number(j.movers_required||1)))}</div>`:""}</td><td>${statusBadge(j.job_status)}</td><td>${action}</td></tr>`
 
  }).join("")||`<tr><td colspan="6">No jobs.</td></tr>`;
  const mobileEl=document.getElementById("mobileJobCards");
  if(mobileEl){
-   mobileEl.innerHTML=jobs.map(j=>{
+   mobileEl.innerHTML=filteredJobs().map(j=>{
      const mine=offers.find(o=>o.job_id===j.id && o.staff_id===profile.id);
      let action="";
      if(profile.role==="admin"){
        let flowAction=j.job_status==="inquiry"?`<button class="btn primary" onclick="openQuote('${j.id}')">Create Quote</button><button class="btn secondary" onclick="openCustomerAgreement('${j.id}')">Accept Quote</button>`:
          j.job_status==="needs_staff"?`<button class="btn primary" onclick="offerAvailable('${j.id}')">Offer Staff</button>`:
-         j.job_status==="confirmed"?`<button class="btn primary" onclick="setJobStatus('${j.id}','in_progress')">Start Job</button>`:
-         j.job_status==="in_progress"?`<button class="btn primary" onclick="setJobStatus('${j.id}','completed')">Complete Job</button>`:"";
-       action=`${flowAction}<button class="btn secondary" onclick="editJob('${j.id}')">Edit</button><button class="btn danger" onclick="deleteJob('${j.id}')">Delete</button>`;
+         j.job_status==="confirmed"?`<button class="btn primary" onclick="setJobStatus('${j.id}','in_progress')">Start Job</button><button class="btn secondary" onclick="openJobOperations('${j.id}')">Operations</button>`:
+         j.job_status==="in_progress"?`<button class="btn primary" onclick="setJobStatus('${j.id}','completed')">Complete Job</button><button class="btn secondary" onclick="openJobOperations('${j.id}')">Operations</button>`:
+         j.job_status==="completed"?`<button class="btn secondary" onclick="openJobOperations('${j.id}')">View Record</button>`:"";
+       const cancelAction=j.job_status==="cancelled"
+         ? `<button class="btn secondary" onclick="reopenJob('${j.id}')">Reopen</button>`
+         : (j.job_status==="completed" ? "" : `<button class="btn danger" onclick="cancelJob('${j.id}')">Cancel</button>`);
+       action=`${flowAction}${cancelAction}<button class="btn secondary" onclick="editJob('${j.id}')">Edit</button><button class="btn danger" onclick="deleteJob('${j.id}')">Delete</button>`;
      } else if(mine?.status==="offered"){
        action=hasStaffAgreement(profile.id)?`<button class="btn primary" onclick="respondOffer('${mine.id}','accepted')">Accept Job</button><button class="btn danger" onclick="respondOffer('${mine.id}','declined')">Decline</button>`:`<button class="btn primary" onclick="openStaffAgreement()">Read & Accept Agreement</button>`;
+     } else if(mine?.status==="accepted"){
+       action=`<button class="btn primary" onclick="openJobOperations('${j.id}')">Job Operations</button>`;
      } else if(mine) action=statusBadge(mine.status);
      const customer=profile.role==="admin"?j.customer_name:(mine?j.customer_name:"Job");
      const pay=profile.role!=="admin"&&mine?`<div class="mobileMetaRow"><b>Your estimated pay</b>${money(Number(j.total_staff_payment||0)/Math.max(1,Number(j.movers_required||1)))}</div>`:"";
-     return `<div class="mobileJobCard">
+     return `<div class="mobileJobCard ${j.job_status==="cancelled"?"cancelledCard":""}">`
        <div class="mobileJobTop"><div><div class="mobileJobNo">${esc(j.job_number)}</div><div class="mobileCustomer">${esc(customer||"")}</div></div>${statusBadge(j.job_status)}</div>
        <div class="mobileMeta">
          <div class="mobileMetaRow"><b>Date & time</b>${j.move_date||"Not set"} ${(j.start_time||"").slice(0,5)}</div>
@@ -315,14 +411,28 @@ function render(){
  }
  if(profile.role==="admin"){
   staffCards.innerHTML=profiles.filter(p=>p.role==="staff").map(p=>`<div class="card"><b>${p.full_name}</b><div class="sub">${p.phone||""}</div><p>${p.available?'<span class="badge green">Available</span>':'<span class="badge amber">Unavailable</span>'}</p></div>`).join("");
-  vanCards.innerHTML=vehicles.map(v=>`<div class="card"><b>${v.name}</b><p>Registration: ${v.registration||"-"}</p><p>KM: ${v.current_km||0}</p><p>Rego: ${v.rego_expiry||"-"}</p><p>Insurance: ${v.insurance_expiry||"-"}</p><p>Service: ${v.service_due||"-"}</p></div>`).join("");
+  vanCards.innerHTML=vehicles.map(v=>`<div class="card">
+    <b style="font-size:18px">${esc(v.name)}</b>
+    <p>Registration: <b>${esc(v.registration||"-")}</b></p>
+    <p>Current KM: <b>${v.current_km||0}</b></p>
+    <p>Rego expiry: <b>${v.rego_expiry||"-"}</b></p>
+    <p>Insurance expiry: <b>${v.insurance_expiry||"-"}</b></p>
+    <p>Service due: <b>${v.service_due||"-"}</b></p>
+    <p>${v.active?'<span class="badge green">Active</span>':'<span class="badge amber">Inactive</span>'}</p>
+    <div class="actions"><button class="btn primary" onclick="editVehicle('${v.id}')">Edit Vehicle</button></div>
+  </div>`).join("");
   const revv=jobs.reduce((a,j)=>a+Number(j.customer_price||0),0),spv=jobs.reduce((a,j)=>a+Number(j.total_staff_payment||0),0),exv=jobs.reduce((a,j)=>a+Number(j.other_expense||0),0);
   rev.textContent=money(revv);staffPayTotal.textContent=money(spv);expenseTotal.textContent=money(exv);profitTotal.textContent=money(revv-spv-exv);
   if(document.getElementById("customerAgreementCards")){
    const cas=acceptances.filter(a=>a.agreement_type==="customer_service");
-   customerAgreementCards.innerHTML=cas.map(a=>{const j=jobs.find(x=>x.id===a.job_id);return `<div class="card acceptedCard"><b>${esc(j?.job_number||"Customer Agreement")}</b><div>${esc(a.accepted_name||"")}</div><div class="acceptMeta">Accepted ${new Date(a.accepted_at).toLocaleString()} · Version ${esc(a.version)}</div></div>`}).join("")||'<div class="card">No customer agreements recorded yet.</div>';
+   customerAgreementCards.innerHTML=cas.map(a=>{const j=jobs.find(x=>x.id===a.job_id);return `<div class="card acceptedCard"><b>${esc(j?.job_number||"Customer Agreement")}</b><div>${esc(a.accepted_name||"")}</div><div>${a.signature_data?'<span class="badge green">Signature saved</span>':'<span class="badge amber">No signature</span>'}</div><div class="acceptMeta">Accepted ${new Date(a.accepted_at).toLocaleString()} · Version ${esc(a.version)}</div></div>`}).join("")||'<div class="card">No customer agreements recorded yet.</div>';
    const sas=acceptances.filter(a=>a.agreement_type==="staff_vehicle_safety");
-   staffAgreementCards.innerHTML=profiles.filter(p=>p.role==="staff").map(p=>{const a=sas.find(x=>x.user_id===p.id);return `<div class="card ${a?"acceptedCard":""}"><b>${esc(p.full_name)}</b><div>${a?'<span class="badge green">Agreement accepted</span>':'<span class="badge amber">Not accepted</span>'}</div>${a?`<div class="acceptMeta">${new Date(a.accepted_at).toLocaleString()} · Version ${esc(a.version)}</div>`:""}</div>`}).join("");
+   staffAgreementCards.innerHTML=profiles.filter(p=>p.role==="staff").map(p=>{const a=sas.find(x=>x.user_id===p.id);return `<div class="card ${a?"acceptedCard":""}"><b>${esc(p.full_name)}</b><div>${a?'<span class="badge green">Agreement accepted</span>':'<span class="badge amber">Not accepted</span>'}</div>${a?`<div>${a.signature_data?'<span class="badge green">Signature saved</span>':'<span class="badge amber">No signature</span>'}</div><div class="acceptMeta">${new Date(a.accepted_at).toLocaleString()} · Version ${esc(a.version)}</div>`:""}</div>`}).join("");
+   if(document.getElementById("completionCards")){
+     const completedOps=operations.filter(o=>o.completed_at);
+     completionCards.innerHTML=completedOps.map(o=>{const j=jobs.find(x=>x.id===o.job_id);const p=profiles.find(x=>x.id===o.staff_id);return `<div class="card completionCard"><b>${esc(j?.job_number||"Job")}</b><div>${esc(p?.full_name||"Staff")}</div><div class="acceptMeta">Completed ${new Date(o.completed_at).toLocaleString()}</div><div>Keys returned: ${o.key_returned_at?"Yes":"No"} · Final KM: ${o.after_km??"-"}</div><button class="btn secondary" onclick="openJobOperations('${o.job_id}')">View Record</button></div>`}).join("")||'<div class="card">No completed job records yet.</div>';
+     incidentCards.innerHTML=incidents.map(i=>{const j=jobs.find(x=>x.id===i.job_id);const p=profiles.find(x=>x.id===i.staff_id);return `<div class="card incidentCard"><b>${esc(i.incident_type.toUpperCase())} · ${esc(j?.job_number||"Job")}</b><div>${esc(p?.full_name||"")}</div><div>${esc(i.description||"")}</div><div class="acceptMeta">${new Date(i.occurred_at).toLocaleString()} · Responsibility: ${esc((i.responsibility_status||"pending_review").replaceAll("_"," "))}</div><button class="btn secondary" onclick="reviewIncident('${i.id}')">Review</button></div>`}).join("")||'<div class="card">No incidents recorded.</div>';
+   }
   }
  }
 }
@@ -384,18 +494,22 @@ function openCustomerAgreement(id){
  modalBody.innerHTML=`${customerTermsHtml(j)}
  <div class="agreeBox">
   <div class="field"><label>Customer full name</label><input id="customerAcceptName" value="${esc(j.customer_name)}"></div>
+  <div class="sigWrap"><label><b>Customer signature</b></label><div class="sigHint">Customer signs below with a finger or stylus.</div><canvas id="customerSignature" class="signaturePad"></canvas><button class="btn secondary" type="button" onclick="clearSignature('customerSignature')">Clear Signature</button></div>
   <label><input id="customerAgreeCheck" type="checkbox"> <span>I confirm the customer has read and agreed to the Move Pilot Moving Service Agreement and accepted quotation ${esc(j.job_number)} for ${money(j.customer_price)}.</span></label>
-  <div class="actions"><button class="btn primary" onclick="recordCustomerAcceptance('${j.id}')">Accept & Confirm Booking</button></div>
+  <div class="actions"><button class="btn primary" onclick="recordCustomerAcceptance('${j.id}')">Sign, Accept & Confirm Booking</button></div>
  </div>`;
  modal.classList.remove("hidden");
+ setTimeout(()=>initSignaturePad("customerSignature"),50);
 }
 async function recordCustomerAcceptance(jobId){
  const name=document.getElementById("customerAcceptName").value.trim();
  if(!name){toast("Enter customer name");return}
  if(!document.getElementById("customerAgreeCheck").checked){toast("Agreement must be accepted first");return}
+ const signature=getSignatureData("customerSignature");
+ if(!signature){toast("Customer signature is required");return}
  const existing=acceptances.find(a=>a.agreement_type==="customer_service"&&a.job_id===jobId&&a.version===CUSTOMER_AGREEMENT_VERSION);
  if(!existing){
-  const {error}=await sb.from("agreement_acceptances").insert({agreement_type:"customer_service",version:CUSTOMER_AGREEMENT_VERSION,job_id:jobId,accepted_name:name,metadata:{recorded_by:profile.id}});
+  const {error}=await sb.from("agreement_acceptances").insert({agreement_type:"customer_service",version:CUSTOMER_AGREEMENT_VERSION,job_id:jobId,accepted_name:name,signature_data:signature,metadata:{recorded_by:profile.id,signature_method:"drawn"}});
   if(error){toast(error.message);return}
  }
  const {error}=await sb.from("jobs").update({quote_status:"accepted",job_status:"needs_staff"}).eq("id",jobId);
@@ -427,21 +541,191 @@ function openStaffAgreement(){
  modalBody.innerHTML=`${staffTermsHtml()}
  <div class="agreeBox">
   <div class="field"><label>Your full name</label><input id="staffAcceptName" value="${esc(profile.full_name)}"></div>
+  <div class="sigWrap"><label><b>Your signature</b></label><div class="sigHint">Sign below with your finger or stylus.</div><canvas id="staffSignature" class="signaturePad"></canvas><button class="btn secondary" type="button" onclick="clearSignature('staffSignature')">Clear Signature</button></div>
   <label><input id="staffAgreeCheck" type="checkbox"> <span>I have read, understood and agree to follow the Move Pilot Staff Vehicle & Safety Agreement.</span></label>
-  <div class="actions"><button class="btn primary" onclick="recordStaffAgreement()">Accept Agreement</button></div>
+  <div class="actions"><button class="btn primary" onclick="recordStaffAgreement()">Sign & Accept Agreement</button></div>
  </div>`;
  modal.classList.remove("hidden");
+ setTimeout(()=>initSignaturePad("staffSignature"),50);
 }
 async function recordStaffAgreement(){
  const name=document.getElementById("staffAcceptName").value.trim();
  if(!name){toast("Enter your full name");return}
  if(!document.getElementById("staffAgreeCheck").checked){toast("Please accept the agreement");return}
+ const signature=getSignatureData("staffSignature");
+ if(!signature){toast("Your signature is required");return}
  const existing=acceptances.find(a=>a.agreement_type==="staff_vehicle_safety"&&a.user_id===profile.id&&a.version===STAFF_AGREEMENT_VERSION);
  if(!existing){
-  const {error}=await sb.from("agreement_acceptances").insert({agreement_type:"staff_vehicle_safety",version:STAFF_AGREEMENT_VERSION,user_id:profile.id,accepted_name:name,metadata:{key_collection_location:"62 Duncombe Avenue"}});
+  const {error}=await sb.from("agreement_acceptances").insert({agreement_type:"staff_vehicle_safety",version:STAFF_AGREEMENT_VERSION,user_id:profile.id,accepted_name:name,signature_data:signature,metadata:{key_collection_location:"62 Duncombe Avenue",signature_method:"drawn"}});
   if(error){toast(error.message);return}
  }
  closeModal();toast("Staff agreement accepted");await refresh();
+}
+
+
+function initSignaturePad(id){
+ const canvas=document.getElementById(id); if(!canvas)return;
+ const rect=canvas.getBoundingClientRect(), ratio=Math.max(window.devicePixelRatio||1,1);
+ canvas.width=Math.max(300,Math.floor(rect.width*ratio)); canvas.height=Math.floor(rect.height*ratio);
+ const ctx=canvas.getContext("2d"); ctx.scale(ratio,ratio); ctx.lineWidth=2.2; ctx.lineCap="round"; ctx.strokeStyle="#14213d";
+ let drawing=false, dirty=false;
+ const point=e=>{const r=canvas.getBoundingClientRect(); const t=e.touches?.[0]||e; return {x:t.clientX-r.left,y:t.clientY-r.top}};
+ const start=e=>{e.preventDefault();drawing=true;dirty=true;const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)};
+ const move=e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()};
+ const end=e=>{if(drawing){e.preventDefault();drawing=false}};
+ canvas.addEventListener("pointerdown",start);canvas.addEventListener("pointermove",move);canvas.addEventListener("pointerup",end);canvas.addEventListener("pointercancel",end);
+ canvas.dataset.dirty="false";
+ const obs=new MutationObserver(()=>{});
+ const oldStroke=ctx.stroke.bind(ctx); ctx.stroke=()=>{canvas.dataset.dirty="true";oldStroke()};
+}
+function clearSignature(id){const c=document.getElementById(id);if(!c)return;const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);c.dataset.dirty="false"}
+function getSignatureData(id){const c=document.getElementById(id);if(!c||c.dataset.dirty!=="true")return null;return c.toDataURL("image/png")}
+async function compressImages(fileList,max=4){
+ const files=[...fileList].slice(0,max), out=[];
+ for(const file of files){
+  if(!file.type.startsWith("image/"))continue;
+  const data=await new Promise((resolve,reject)=>{
+   const r=new FileReader(); r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);
+  });
+  const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=data});
+  const scale=Math.min(1,1000/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  out.push(c.toDataURL("image/jpeg",0.62));
+ }
+ return out;
+}
+function operationFor(jobId){return operations.find(o=>o.job_id===jobId&&(profile.role==="admin"||o.staff_id===profile.id))}
+function photoHtml(arr,kind,editable=true){
+ const a=Array.isArray(arr)?arr:[];
+ return a.map((u,i)=>`<div class="photoThumb"><img src="${u}" alt="${kind} photo ${i+1}">${editable?`<button onclick="removeOpPhoto('${kind}',${i})">×</button>`:""}</div>`).join("");
+}
+let opPhotoDraft={before:[],after:[]}, currentOpJobId=null;
+function removeOpPhoto(kind,i){opPhotoDraft[kind].splice(i,1);renderOperationPhotos()}
+function renderOperationPhotos(){
+ const b=document.getElementById("beforePhotoGrid"),a=document.getElementById("afterPhotoGrid");
+ if(b)b.innerHTML=photoHtml(opPhotoDraft.before,"before");
+ if(a)a.innerHTML=photoHtml(opPhotoDraft.after,"after");
+}
+async function addOperationPhotos(kind,input){
+ const added=await compressImages(input.files,Math.max(0,4-opPhotoDraft[kind].length));
+ opPhotoDraft[kind]=opPhotoDraft[kind].concat(added).slice(0,4);renderOperationPhotos();input.value="";
+}
+async function ensureOperation(jobId){
+ let op=operationFor(jobId); if(op)return op;
+ const staffId=profile.role==="staff"?profile.id:(offers.find(o=>o.job_id===jobId&&o.status==="accepted")?.staff_id||null);
+ if(!staffId){toast("An accepted staff member is required");return null}
+ const {data,error}=await sb.from("job_operations").insert({job_id:jobId,staff_id:staffId,vehicle_id:jobs.find(j=>j.id===jobId)?.vehicle_id}).select().single();
+ if(error){toast(error.message);return null}
+ operations.unshift(data);return data;
+}
+function openJobOperations(jobId){
+ const j=jobs.find(x=>x.id===jobId); if(!j)return;
+ let op=operationFor(jobId);
+ currentOpJobId=jobId;opPhotoDraft={before:[...(op?.before_photos||[])],after:[...(op?.after_photos||[])]};
+ const editable=profile.role==="staff" || profile.role==="admin";
+ modalTitle.textContent="Job Operations · "+j.job_number;
+ modalBody.innerHTML=`
+ <div class="card">
+  <b>${esc(j.customer_name)}</b><div class="sub">${esc(j.pickup)} → ${esc(j.dropoff)}</div>
+  <div class="opGrid">
+   <div class="opBox"><b>🚐 Van / Key Collection</b><div class="opState">${op?.key_collected_at?`Collected ${new Date(op.key_collected_at).toLocaleString()}`:"Not collected yet"}</div></div>
+   <div class="opBox"><b>🔑 Key Return</b><div class="opState">${op?.key_returned_at?`Returned ${new Date(op.key_returned_at).toLocaleString()}`:"Not returned yet"}</div></div>
+   <div class="opBox"><b>▶️ Job Started</b><div class="opState">${op?.started_at?new Date(op.started_at).toLocaleString():"Not recorded"}</div></div>
+   <div class="opBox"><b>🏁 Completion</b><div class="opState">${op?.completed_at?new Date(op.completed_at).toLocaleString():"Not completed"}</div></div>
+  </div>
+ </div>
+ <div class="field"><label>KM when collecting van</label><input id="opBeforeKm" type="number" min="0" value="${op?.before_km??""}" ${op?.key_collected_at?"disabled":""}></div>
+ <div class="section"><h2>Before Van Photos</h2><div class="sub">Take up to 4 photos showing the van condition before leaving.</div>
+   <div id="beforePhotoGrid" class="photoGrid"></div>
+   ${editable&&!op?.completed_at?`<label class="btn secondary cameraBtn">📷 Take / Choose Before Photos<input type="file" accept="image/*" capture="environment" multiple onchange="addOperationPhotos('before',this)"></label>`:""}
+ </div>
+ <div class="section"><h2>After Van Photos</h2><div class="sub">Take up to 4 photos when the van is returned.</div>
+   <div id="afterPhotoGrid" class="photoGrid"></div>
+   ${editable&&!op?.completed_at?`<label class="btn secondary cameraBtn">📷 Take / Choose After Photos<input type="file" accept="image/*" capture="environment" multiple onchange="addOperationPhotos('after',this)"></label>`:""}
+ </div>
+ <div class="field"><label>Final KM when returning van</label><input id="opAfterKm" type="number" min="0" value="${op?.after_km??""}" ${op?.completed_at?"disabled":""}></div>
+ <div class="field"><label>Operations notes</label><textarea id="opNotes" ${op?.completed_at&&profile.role!=="admin"?"disabled":""}>${esc(op?.notes||"")}</textarea></div>
+ <div class="notice">Key collection/return location: <b>62 Duncombe Avenue</b>, unless Move Pilot gives different instructions for the job.</div>
+ <div class="actions">
+  ${!op?.key_collected_at?`<button class="btn primary" onclick="recordKeyCollected('${jobId}')">Collect Van & Keys</button>`:""}
+  ${op?.key_collected_at&&!op?.started_at?`<button class="btn primary" onclick="recordJobStarted('${jobId}')">Start Job</button>`:""}
+  ${op?.key_collected_at&&!op?.completed_at?`<button class="btn secondary" onclick="saveOperationProgress('${jobId}')">Save Photos / Notes</button>`:""}
+  ${op?.key_collected_at&&!op?.completed_at?`<button class="btn primary" onclick="returnKeysAndComplete('${jobId}')">Return Van & Keys + Complete</button>`:""}
+  <button class="btn danger" onclick="openIncidentForm('${jobId}')">Report Fine / Accident / Damage</button>
+ </div>`;
+ modal.classList.remove("hidden");renderOperationPhotos();
+}
+async function recordKeyCollected(jobId){
+ if(profile.role==="staff"&&!hasStaffAgreement(profile.id)){toast("Accept the staff agreement first");return}
+ if(!opPhotoDraft.before.length){toast("Take at least one before photo");return}
+ const km=Number(document.getElementById("opBeforeKm").value||0);
+ let op=await ensureOperation(jobId);if(!op)return;
+ const {error}=await sb.from("job_operations").update({key_collected_at:new Date().toISOString(),before_km:km,before_photos:opPhotoDraft.before,notes:document.getElementById("opNotes").value}).eq("id",op.id);
+ if(error){toast(error.message);return}toast("Van and keys collected");await refresh();openJobOperations(jobId);
+}
+async function recordJobStarted(jobId){
+ let op=await ensureOperation(jobId);if(!op)return;
+ const now=new Date().toISOString();
+ const {error}=await sb.from("job_operations").update({started_at:now,before_photos:opPhotoDraft.before}).eq("id",op.id);
+ if(error){toast(error.message);return}
+ if(profile.role==="staff"){const r=await sb.rpc("staff_start_job",{p_job_id:jobId});if(r.error){toast(r.error.message);return}}
+ else await sb.from("jobs").update({job_status:"in_progress"}).eq("id",jobId);
+ toast("Job started");await refresh();openJobOperations(jobId);
+}
+async function saveOperationProgress(jobId){
+ let op=await ensureOperation(jobId);if(!op)return;
+ const {error}=await sb.from("job_operations").update({before_photos:opPhotoDraft.before,after_photos:opPhotoDraft.after,notes:document.getElementById("opNotes").value}).eq("id",op.id);
+ if(error){toast(error.message);return}toast("Job record saved");await refresh();openJobOperations(jobId);
+}
+async function returnKeysAndComplete(jobId){
+ if(!opPhotoDraft.after.length){toast("Take at least one after photo before returning the van");return}
+ const afterKm=Number(document.getElementById("opAfterKm").value||0);
+ let op=await ensureOperation(jobId);if(!op)return;
+ if(op.before_km!=null&&afterKm&&afterKm<Number(op.before_km)){toast("Final KM cannot be lower than collection KM");return}
+ if(!confirm("Confirm the van and keys have been returned to 62 Duncombe Avenue (or the location authorised by Move Pilot) and complete this job?"))return;
+ const now=new Date().toISOString();
+ const {error}=await sb.from("job_operations").update({key_returned_at:now,completed_at:now,after_km:afterKm,after_photos:opPhotoDraft.after,notes:document.getElementById("opNotes").value}).eq("id",op.id);
+ if(error){toast(error.message);return}
+ if(profile.role==="staff"){const r=await sb.rpc("staff_complete_job",{p_job_id:jobId});if(r.error){toast(r.error.message);return}}
+ else await sb.from("jobs").update({job_status:"completed"}).eq("id",jobId);
+ closeModal();toast("Van returned and job completed");await refresh();
+}
+function openIncidentForm(jobId){
+ const j=jobs.find(x=>x.id===jobId);if(!j)return;
+ modalTitle.textContent="Report Incident · "+j.job_number;
+ modalBody.innerHTML=`
+ <div class="notice">Reporting an incident records what happened. It does not by itself decide legal liability or authorise any deduction from wages/payments.</div>
+ <div class="field"><label>Incident type</label><select id="incType"><option value="accident">Accident</option><option value="fine">Traffic / Parking Fine</option><option value="toll">Toll / Road Charge</option><option value="vehicle_damage">Vehicle Damage</option><option value="customer_property">Customer Property Damage</option><option value="injury">Injury</option><option value="breakdown">Breakdown</option><option value="other">Other</option></select></div>
+ <div class="field"><label>Date & time</label><input id="incWhen" type="datetime-local" value="${new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}"></div>
+ <div class="field"><label>Location</label><input id="incLocation"></div>
+ <div class="field"><label>Description</label><textarea id="incDescription" placeholder="Describe what happened, people/vehicles involved and any immediate action taken."></textarea></div>
+ <div class="field"><label>Police / infringement / reference number (if any)</label><input id="incRef"></div>
+ <div class="field"><label>Estimated amount (if known)</label><input id="incAmount" type="number" min="0" step="0.01"></div>
+ <div class="actions"><button class="btn primary" onclick="saveIncident('${jobId}')">Save Incident Report</button><button class="btn secondary" onclick="openJobOperations('${jobId}')">Back</button></div>`;
+}
+async function saveIncident(jobId){
+ const desc=document.getElementById("incDescription").value.trim();if(!desc){toast("Describe the incident");return}
+ let staffId=profile.role==="staff"?profile.id:(operationFor(jobId)?.staff_id||offers.find(o=>o.job_id===jobId&&o.status==="accepted")?.staff_id||null);
+ const payload={job_id:jobId,staff_id:staffId,incident_type:incType.value,occurred_at:new Date(incWhen.value).toISOString(),location:incLocation.value.trim(),description:desc,reference_number:incRef.value.trim(),estimated_amount:Number(incAmount.value||0),reported_by:profile.id};
+ const {error}=await sb.from("job_incidents").insert(payload);if(error){toast(error.message);return}
+ toast("Incident recorded");await refresh();openJobOperations(jobId);
+}
+function reviewIncident(id){
+ if(profile.role!=="admin")return;
+ const i=incidents.find(x=>x.id===id);if(!i)return;
+ modalTitle.textContent="Incident Responsibility Review";
+ modalBody.innerHTML=`<div class="notice">Choose a review status only after considering the facts, insurance, applicable law and any relevant employment/contractor arrangements. Do not use this record as automatic authority for wage deductions.</div>
+ <div class="field"><label>Responsibility status</label><select id="reviewStatus">
+  ${["pending_review","staff_legally_responsible","business_or_insurance","customer_or_third_party","shared_or_disputed","not_applicable"].map(v=>`<option value="${v}" ${i.responsibility_status===v?"selected":""}>${v.replaceAll("_"," ")}</option>`).join("")}
+ </select></div>
+ <div class="field"><label>Admin review notes</label><textarea id="reviewNotes">${esc(i.admin_notes||"")}</textarea></div>
+ <div class="actions"><button class="btn primary" onclick="saveIncidentReview('${id}')">Save Review</button></div>`;
+ modal.classList.remove("hidden");
+}
+async function saveIncidentReview(id){
+ const {error}=await sb.from("job_incidents").update({responsibility_status:reviewStatus.value,admin_notes:reviewNotes.value,reviewed_at:new Date().toISOString(),reviewed_by:profile.id}).eq("id",id);
+ if(error){toast(error.message);return}closeModal();toast("Incident review saved");await refresh();
 }
 
 async function setJobStatus(id,status){
@@ -450,6 +734,115 @@ async function setJobStatus(id,status){
  if(error){toast(error.message);return}
  toast(status==="in_progress"?"Job started":"Job completed"); await refresh();
 }
+
+async function ensureCustomerSignToken(jobId){
+ const j=jobs.find(x=>x.id===jobId); if(!j)return null;
+ if(j.customer_sign_token)return j.customer_sign_token;
+ const token=crypto.randomUUID();
+ const {error}=await sb.from("jobs").update({customer_sign_token:token,quote_status:"sent"}).eq("id",jobId);
+ if(error){toast(error.message);return null}
+ j.customer_sign_token=token;j.quote_status="sent";
+ return token;
+}
+function customerSigningUrl(token){
+ const base=location.origin+location.pathname;
+ const c=cfg();
+ return `${base}?customer-sign=${encodeURIComponent(token)}&u=${encodeURIComponent(c.url||"")}&k=${encodeURIComponent(c.key||"")}`;
+}
+async function copySigningLink(jobId){
+ const token=await ensureCustomerSignToken(jobId); if(!token)return;
+ const link=customerSigningUrl(token);
+ try{await navigator.clipboard.writeText(link);toast("Customer signing link copied")}
+ catch(e){prompt("Copy this signing link:",link)}
+}
+async function emailForSignature(jobId){
+ const j=jobs.find(x=>x.id===jobId);if(!j)return;
+ if(!j.customer_email){toast("Add the customer's email address first");return}
+ const token=await ensureCustomerSignToken(jobId);if(!token)return;
+ const link=customerSigningUrl(token);
+ const subject=`Move Pilot quotation ${j.job_number} – signature required`;
+ const body=`Hi ${j.customer_name},
+
+Thank you for choosing Move Pilot.
+
+Please review your quotation and Moving Service Agreement using this link:
+
+${link}
+
+If you are happy to proceed, sign electronically on the page.
+
+Quote: ${j.job_number}
+Move date: ${j.move_date||"-"} ${(j.start_time||"").slice(0,5)}
+Pickup: ${j.pickup}
+Drop-off: ${j.dropoff}
+Total quotation: ${money(j.customer_price)}
+
+After you sign, your booking will move to staff allocation automatically.
+
+Regards,
+Move Pilot
+Your Move, Our Mission!`;
+ location.href=`mailto:${encodeURIComponent(j.customer_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+async function loadPublicSigning(){
+ const qs=new URLSearchParams(location.search);
+ const token=qs.get("customer-sign");
+ if(!token)return false;
+
+ setup.classList.add("hidden");
+ login.classList.add("hidden");
+ app.classList.add("hidden");
+ publicSignScreen.classList.remove("hidden");
+
+ const u=qs.get("u"), k=qs.get("k");
+ if(!u||!k){
+  publicSignBody.innerHTML='<div class="notice">This signing link is incomplete. Please ask Move Pilot to resend it.</div>';
+  return true;
+ }
+ const pub=supabase.createClient(u,k,{auth:{persistSession:false,autoRefreshToken:false}});
+ window.publicSignClient=pub;
+ const {data,error}=await pub.rpc("get_customer_signing_quote",{p_token:token});
+ if(error||!data||!data.length){
+  publicSignBody.innerHTML='<div class="notice">This signing link is invalid, expired, cancelled, or already used. Please contact Move Pilot.</div>';
+  return true;
+ }
+ const q=data[0];
+ publicSignBody.innerHTML=`
+  <div class="publicQuote">
+   <div class="qbox"><b>Quote / Job</b>${esc(q.job_number)}</div>
+   <div class="qbox"><b>Customer</b>${esc(q.customer_name)}</div>
+   <div class="qbox"><b>Move date</b>${q.move_date||"-"} ${(q.start_time||"").slice(0,5)}</div>
+   <div class="qbox"><b>Movers</b>${q.movers_required}</div>
+   <div class="qbox"><b>Pickup</b>${esc(q.pickup)}</div>
+   <div class="qbox"><b>Drop-off</b>${esc(q.dropoff)}</div>
+   <div class="qbox"><b>Estimated duration</b>${q.duration_hours||"-"} hours</div>
+   <div class="qbox"><b>Total quotation</b><span class="publicTotal">${money(q.customer_price)}</span></div>
+  </div>
+  <div class="publicTerms">
+   <b>Move Pilot Moving Service Agreement</b>
+   <p>This quotation is based on the job details shown above. Please tell Move Pilot before the move about access problems, stairs, unusually heavy or fragile items, restricted parking, or other circumstances that could materially change the work required.</p>
+   <p>The customer must provide safe and lawful access to the pickup and delivery locations and identify fragile, valuable or specially handled items. Additional work requested or material changes to the agreed job may affect the final charge where permitted by law.</p>
+   <p>Move Pilot and its workers will take reasonable care when handling customer property. Damage or incidents should be reported promptly so they can be investigated. Nothing in this agreement excludes rights or guarantees that cannot lawfully be excluded under Australian Consumer Law.</p>
+   <p>By signing below, the customer confirms the quotation details are correct, accepts the quoted service, and agrees to these service terms.</p>
+  </div>
+  <div class="field"><label>Full name</label><input id="publicCustomerName" value="${esc(q.customer_name)}"></div>
+  <div class="sigWrap"><label><b>Digital signature</b></label><div class="sigHint">Sign below with your finger or stylus.</div><canvas id="publicCustomerSignature" class="signaturePad"></canvas><button class="btn secondary" type="button" onclick="clearSignature('publicCustomerSignature')">Clear Signature</button></div>
+  <label style="display:flex;gap:8px;margin-top:12px"><input id="publicAgreeCheck" type="checkbox"> <span>I have reviewed the quotation and agree to the Move Pilot Moving Service Agreement.</span></label>
+  <div class="actions"><button class="btn primary" onclick="submitPublicSignature('${token}')">Accept Quote & Sign</button></div>`;
+ setTimeout(()=>initSignaturePad("publicCustomerSignature"),80);
+ return true;
+}
+async function submitPublicSignature(token){
+ const name=publicCustomerName.value.trim();
+ if(!name){toast("Please enter your full name");return}
+ if(!publicAgreeCheck.checked){toast("Please accept the agreement");return}
+ const signature=getSignatureData("publicCustomerSignature");
+ if(!signature){toast("Please sign before submitting");return}
+ const {error}=await window.publicSignClient.rpc("sign_customer_quote",{p_token:token,p_name:name,p_signature:signature});
+ if(error){toast(error.message);return}
+ publicSignBody.innerHTML=`<div class="card acceptedCard" style="text-align:center;padding:30px"><h2>✅ Thank you</h2><p>Your quotation has been accepted and your digital signature has been recorded.</p><p>Move Pilot will now arrange staff for your booking.</p></div>`;
+}
+
 function quoteHtml(j){
  const perMover=Number(j.total_staff_payment||0)/Math.max(1,Number(j.movers_required||1));
  return `
@@ -469,9 +862,11 @@ function quoteHtml(j){
  ${j.notes?`<div class="section"><b>Notes</b><div>${esc(j.notes)}</div></div>`:""}
  <div class="notice">This quotation is based on the job details above. Final charges may change only if the customer requests additional work or the job details materially change.</div>
  <div class="actions noPrint">
-   <button class="btn primary" onclick="window.print()">Print / Save PDF</button>
+   <button class="btn primary" onclick="emailForSignature('${j.id}')">✉️ Email for Signature</button>
+   <button class="btn secondary" onclick="copySigningLink('${j.id}')">Copy Signing Link</button>
+   <button class="btn secondary" onclick="window.print()">Print / Save PDF</button>
    <button class="btn secondary" onclick="copyQuote('${j.id}')">Copy Message</button>
-   <button class="btn primary" onclick="openCustomerAgreement('${j.id}')">Customer Accepted</button>
+   <button class="btn primary" onclick="openCustomerAgreement('${j.id}')">Sign Here In Person</button>
  </div>`;
 }
 function openQuote(id){
@@ -539,6 +934,69 @@ async function deleteJob(id){
  const {error}=await sb.from("jobs").delete().eq("id",id);
  if(error){toast(error.message);return}
  toast("Job deleted"); await refresh();
+}
+
+
+async function cancelJob(id){
+ if(profile?.role!=="admin")return;
+ const j=jobs.find(x=>x.id===id);if(!j)return;
+ const reason=prompt(`Cancel ${j.job_number}? Enter cancellation reason:`);
+ if(reason===null)return;
+ if(!reason.trim()){toast("Please enter a cancellation reason");return}
+ const {error}=await sb.from("jobs").update({job_status:"cancelled",notes:(j.notes?j.notes+"\n\n":"")+"CANCELLED: "+reason.trim()}).eq("id",id);
+ if(error){toast(error.message);return}
+ toast("Job cancelled");await refresh();
+}
+async function reopenJob(id){
+ if(profile?.role!=="admin")return;
+ const {error}=await sb.from("jobs").update({job_status:"inquiry",quote_status:"not_sent"}).eq("id",id);
+ if(error){toast(error.message);return}
+ toast("Job reopened as inquiry");await refresh();
+}
+
+function editVehicle(id){
+ if(profile?.role!=="admin")return;
+ const v=vehicles.find(x=>x.id===id); if(!v)return;
+ modalTitle.textContent="Edit Vehicle";
+ modalBody.innerHTML=`
+   <div class="formgrid">
+    <div class="field full"><label>Vehicle name</label><input id="vName" value="${esc(v.name)}"></div>
+    <div class="field"><label>Registration</label><input id="vReg" value="${esc(v.registration||"")}"></div>
+    <div class="field"><label>Current KM</label><input id="vKm" type="number" min="0" value="${v.current_km||0}"></div>
+    <div class="field"><label>Rego expiry</label><input id="vRego" type="date" value="${v.rego_expiry||""}"></div>
+    <div class="field"><label>Insurance expiry</label><input id="vInsurance" type="date" value="${v.insurance_expiry||""}"></div>
+    <div class="field"><label>Service due</label><input id="vService" type="date" value="${v.service_due||""}"></div>
+    <div class="field full">
+      <label>Status</label>
+      <select id="vActive">
+        <option value="true" ${v.active?"selected":""}>Active</option>
+        <option value="false" ${!v.active?"selected":""}>Inactive</option>
+      </select>
+    </div>
+   </div>
+   <div class="actions">
+     <button class="btn primary" onclick="saveVehicleEdit('${id}')">Save Vehicle</button>
+   </div>`;
+ modal.classList.remove("hidden");
+}
+
+async function saveVehicleEdit(id){
+ if(profile?.role!=="admin")return;
+ const payload={
+   name:vName.value.trim(),
+   registration:vReg.value.trim()||null,
+   current_km:Number(vKm.value||0),
+   rego_expiry:vRego.value||null,
+   insurance_expiry:vInsurance.value||null,
+   service_due:vService.value||null,
+   active:vActive.value==="true"
+ };
+ if(!payload.name){toast("Vehicle name is required");return}
+ const {error}=await sb.from("vehicles").update(payload).eq("id",id);
+ if(error){toast(error.message);return}
+ closeModal();
+ toast("Vehicle updated");
+ await refresh();
 }
 
 boot()
