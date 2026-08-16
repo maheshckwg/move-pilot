@@ -55,6 +55,65 @@ main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;j
 #installHint b{display:block;margin-bottom:3px}
 #installHint .actions{margin-top:8px}
 </style>
+
+<style>
+.mobileJobs{display:none}
+@media(max-width:700px){
+  body{padding-bottom:92px!important;background:#f4f7fb}
+  .app{display:block!important}
+  .side{
+    position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
+    width:100%!important;height:auto!important;padding:7px 6px calc(7px + env(safe-area-inset-bottom))!important;
+    z-index:80!important;background:#10233f!important;border-top:1px solid #284160;
+  }
+  .side .brand{display:none!important}
+  .nav{display:flex!important;gap:4px!important;justify-content:space-around!important;overflow-x:auto!important}
+  .nav button{
+    flex:1 0 64px!important;min-width:64px!important;margin:0!important;padding:8px 4px!important;
+    font-size:11px!important;text-align:center!important;color:#cbd5e4!important;border-radius:10px!important;
+    white-space:normal!important;line-height:1.15!important;
+  }
+  .nav button:before{content:none!important}
+  .nav button.active{background:#24476f!important;color:#fff!important}
+  main{margin-left:0!important;width:100%!important;padding:14px!important}
+  .top{display:block!important;margin-bottom:14px!important}
+  .top h1{font-size:27px!important;margin-bottom:2px!important}
+  .top>div:last-child{margin-top:10px!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+  .top>div:last-child .btn{width:100%!important;margin:0!important;padding:12px 10px!important}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .cards .card{padding:14px!important;min-height:112px!important}
+  .metric{font-size:30px!important}
+  .section h2{font-size:22px!important}
+  .tablewrap{display:none!important}
+  .mobileJobs{display:block!important}
+  .mobileJobCard{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px;
+    box-shadow:0 2px 10px #10233f0b;
+  }
+  .mobileJobTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+  .mobileJobNo{font-size:12px;color:var(--muted);font-weight:800}
+  .mobileCustomer{font-size:18px;font-weight:900;margin-top:3px}
+  .mobileMeta{display:grid;grid-template-columns:1fr;gap:8px;margin:11px 0}
+  .mobileMetaRow{padding:10px;background:#f7f9fc;border-radius:10px}
+  .mobileMetaRow b{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px}
+  .mobileRoute{font-size:14px;line-height:1.45;word-break:break-word}
+  .mobileActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .mobileActions .btn{width:100%!important;min-height:44px!important;padding:10px 8px!important}
+  .mobileActions .btn:only-child{grid-column:1/-1}
+  .formgrid{grid-template-columns:1fr!important}
+  .full{grid-column:auto!important}
+  .field input,.field select,.field textarea{font-size:16px!important;min-height:46px!important}
+  .panel{width:100%!important;max-width:100%!important;border-radius:18px!important;padding:18px!important}
+  #modal{padding:8px!important;align-items:flex-end!important}
+  #modal>.panel{max-height:92vh!important;border-radius:20px 20px 0 0!important}
+}
+@media(max-width:390px){
+  .cards{grid-template-columns:1fr 1fr!important}
+  .top>div:last-child{grid-template-columns:1fr!important}
+  .mobileActions{grid-template-columns:1fr!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -95,6 +154,7 @@ main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;j
   <div class="card"><div class="label">Completed</div><div class="metric" id="mCompleted">0</div></div>
  </div>
  <div class="section"><h2>Jobs</h2><div class="tablewrap"><table><thead><tr><th>Job</th><th>Customer</th><th>Date</th><th>Route</th><th>Status</th><th>Action</th></tr></thead><tbody id="jobRows"></tbody></table></div></div>
+<div id="mobileJobCards" class="mobileJobs"></div>
 </section>
 
 <section id="newJob" class="hidden">
@@ -223,7 +283,36 @@ function render(){
      action=staffAgreed?`<button class="btn primary" onclick="respondOffer('${mine.id}','accepted')">Accept Job</button> <button class="btn danger" onclick="respondOffer('${mine.id}','declined')">Decline</button>`:`<button class="btn primary" onclick="openStaffAgreement()">Read & Accept Staff Agreement</button>`;
    } else if(mine) action=statusBadge(mine.status);
    return `<tr><td>${j.job_number}</td><td>${profile.role==="admin"?j.customer_name:(mine?j.customer_name:"Hidden")}</td><td>${j.move_date||""} ${j.start_time||""}</td><td>${j.pickup} → ${j.dropoff}${profile.role!=="admin"&&mine?`<div class="sub">Expected ${j.duration_hours||"-"} hrs · Staff pay ${money(Number(j.total_staff_payment||0)/Math.max(1,Number(j.movers_required||1)))}</div>`:""}</td><td>${statusBadge(j.job_status)}</td><td>${action}</td></tr>`
+
  }).join("")||`<tr><td colspan="6">No jobs.</td></tr>`;
+ const mobileEl=document.getElementById("mobileJobCards");
+ if(mobileEl){
+   mobileEl.innerHTML=jobs.map(j=>{
+     const mine=offers.find(o=>o.job_id===j.id && o.staff_id===profile.id);
+     let action="";
+     if(profile.role==="admin"){
+       let flowAction=j.job_status==="inquiry"?`<button class="btn primary" onclick="openQuote('${j.id}')">Create Quote</button><button class="btn secondary" onclick="openCustomerAgreement('${j.id}')">Accept Quote</button>`:
+         j.job_status==="needs_staff"?`<button class="btn primary" onclick="offerAvailable('${j.id}')">Offer Staff</button>`:
+         j.job_status==="confirmed"?`<button class="btn primary" onclick="setJobStatus('${j.id}','in_progress')">Start Job</button>`:
+         j.job_status==="in_progress"?`<button class="btn primary" onclick="setJobStatus('${j.id}','completed')">Complete Job</button>`:"";
+       action=`${flowAction}<button class="btn secondary" onclick="editJob('${j.id}')">Edit</button><button class="btn danger" onclick="deleteJob('${j.id}')">Delete</button>`;
+     } else if(mine?.status==="offered"){
+       action=hasStaffAgreement(profile.id)?`<button class="btn primary" onclick="respondOffer('${mine.id}','accepted')">Accept Job</button><button class="btn danger" onclick="respondOffer('${mine.id}','declined')">Decline</button>`:`<button class="btn primary" onclick="openStaffAgreement()">Read & Accept Agreement</button>`;
+     } else if(mine) action=statusBadge(mine.status);
+     const customer=profile.role==="admin"?j.customer_name:(mine?j.customer_name:"Job");
+     const pay=profile.role!=="admin"&&mine?`<div class="mobileMetaRow"><b>Your estimated pay</b>${money(Number(j.total_staff_payment||0)/Math.max(1,Number(j.movers_required||1)))}</div>`:"";
+     return `<div class="mobileJobCard">
+       <div class="mobileJobTop"><div><div class="mobileJobNo">${esc(j.job_number)}</div><div class="mobileCustomer">${esc(customer||"")}</div></div>${statusBadge(j.job_status)}</div>
+       <div class="mobileMeta">
+         <div class="mobileMetaRow"><b>Date & time</b>${j.move_date||"Not set"} ${(j.start_time||"").slice(0,5)}</div>
+         <div class="mobileMetaRow"><b>Pickup</b><div class="mobileRoute">${esc(j.pickup||"-")}</div></div>
+         <div class="mobileMetaRow"><b>Drop-off</b><div class="mobileRoute">${esc(j.dropoff||"-")}</div></div>
+         ${pay}
+       </div>
+       <div class="mobileActions">${action}</div>
+     </div>`;
+   }).join("")||'<div class="card">No jobs yet.</div>';
+ }
  if(profile.role==="admin"){
   staffCards.innerHTML=profiles.filter(p=>p.role==="staff").map(p=>`<div class="card"><b>${p.full_name}</b><div class="sub">${p.phone||""}</div><p>${p.available?'<span class="badge green">Available</span>':'<span class="badge amber">Unavailable</span>'}</p></div>`).join("");
   vanCards.innerHTML=vehicles.map(v=>`<div class="card"><b>${v.name}</b><p>Registration: ${v.registration||"-"}</p><p>KM: ${v.current_km||0}</p><p>Rego: ${v.rego_expiry||"-"}</p><p>Insurance: ${v.insurance_expiry||"-"}</p><p>Service: ${v.service_due||"-"}</p></div>`).join("");
