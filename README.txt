@@ -1,7 +1,12 @@
-MOVE PILOT V12 CUSTOMER E-SIGN
-1. Run move_pilot_v12_customer_esign_migration.sql in Supabase SQL Editor.
-2. Upload the V12 website files to the existing GitHub move-pilot repository.
-3. In Move Pilot: Create Quote > Email for Signature.
-The customer's email app opens with a signing link already filled in.
-The customer opens the link, reviews the quotation/agreement, signs with a finger, and submits.
-The job automatically changes to Needs Staff.
+MOVE PILOT V13
+Keeps the V12 customer e-sign features and improves the mobile bottom navigation.
+
+Changes:
+- Taller dark-blue bottom navigation
+- Larger icons and labels
+- Bigger tap areas
+- Stronger selected-tab highlight
+- Better spacing and iPhone safe-area padding
+
+Upload these files to the existing GitHub move-pilot repository, replacing the current files.
+No new Supabase SQL is required if the V12 customer e-sign migration has already been run.

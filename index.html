@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Move Pilot V12 Customer E-Sign</title>
+<title>Move Pilot V13 Mobile Navigation</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta name="theme-color" content="#10233f"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -154,6 +154,41 @@ main{margin-left:240px;width:calc(100% - 240px);padding:26px}.top{display:flex;j
 .publicTotal{font-size:28px;font-weight:900}
 .publicTerms{max-height:290px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;margin:12px 0;line-height:1.55}
 @media(max-width:600px){.publicQuote{grid-template-columns:1fr}}
+</style>
+
+
+<style>
+/* Move Pilot V13 - larger, clearer mobile bottom navigation */
+@media (max-width: 760px){
+  body{padding-bottom:104px !important;}
+  .bottomNav{
+    min-height:88px !important;
+    height:auto !important;
+    padding:9px 8px calc(9px + env(safe-area-inset-bottom)) !important;
+    gap:4px !important;
+    box-shadow:0 -6px 22px rgba(8,31,61,.18) !important;
+  }
+  .bottomNav button,
+  .bottomNav .navItem{
+    min-height:66px !important;
+    border-radius:16px !important;
+    padding:7px 4px !important;
+    font-size:14px !important;
+    font-weight:700 !important;
+    line-height:1.1 !important;
+  }
+  .bottomNav button .ico,
+  .bottomNav .navItem .ico{
+    font-size:25px !important;
+    line-height:28px !important;
+    margin-bottom:4px !important;
+  }
+  .bottomNav button.active,
+  .bottomNav .navItem.active{
+    background:#244f82 !important;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10) !important;
+  }
+}
 </style>
 
 </head>
